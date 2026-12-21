@@ -12,6 +12,18 @@
 <link rel="icon" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon.svg">
 <title>어디야 — 친구 위치 공유</title>
+<script>
+/* 카카오톡·라인 안 브라우저면 휴대폰 기본 브라우저로 다시 열기 (위치 권한이 잘 되도록) */
+(function(){
+  var ua=navigator.userAgent||'', done=false;
+  try{ done=sessionStorage.getItem('eodiya.ext')==='1'; sessionStorage.setItem('eodiya.ext','1'); }catch(e){}
+  if(done) return;
+  if(/KAKAOTALK/i.test(ua)){ location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(location.href); }
+  else if(ua.indexOf('Line/')>-1 && location.search.indexOf('openExternalBrowser=1')<0){
+    var u=new URL(location.href); u.searchParams.set('openExternalBrowser','1'); location.replace(u.toString());
+  }
+})();
+</script>
 <meta name="description" content="초대 링크 하나로 친구들과 실시간 위치를 공유하는 지도 웹앱">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
@@ -158,12 +170,21 @@
   .set-row b{font-size:15px}
   .set-row > div:first-child{flex:1;min-width:0;padding-right:14px}
   .set-row .switch{flex:none}
+  .allow-hint{position:absolute;inset:0;z-index:150;background:rgba(20,22,28,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px;pointer-events:none}
+  .allow-arrow{font-size:52px;animation:bob 1.2s ease-in-out infinite}
+  .allow-text{font-size:26px;line-height:1.4;font-weight:800;letter-spacing:-.6px;margin-top:10px}
+  .allow-text b{color:#ffd43b}
+  .allow-sub{margin-top:12px;font-size:14px;opacity:.85}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
   .loc-card{text-align:center}
   .loc-card h3{margin:6px 0 6px}
   .loc-ico{width:56px;height:56px;border-radius:18px;background:#eaf0ff;display:grid;place-items:center;font-size:28px;margin:4px auto 6px}
   .loc-steps{text-align:left;background:var(--bg);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:13.5px;line-height:1.7;color:var(--ink2)}
   .loc-steps b{color:var(--ink)}
   .loc-steps ol{margin:4px 0 0;padding-left:20px}
+  .loc-more{margin-top:12px;text-align:left}
+  .loc-more summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--ink2);text-align:center;padding:8px;list-style:none}
+  .loc-more summary::-webkit-details-marker{display:none}
   .join-card.recent{width:100%;cursor:pointer;font:inherit;color:inherit;background:#fff}
   #gpsPill{cursor:pointer}
   .mk-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
@@ -312,6 +333,12 @@
 </section>
 
 <!-- 설정 -->
+<!-- 휴대폰 허용 창이 떠 있는 동안 보여 주는 큰 안내 -->
+<div class="allow-hint hidden" id="allowHint" aria-live="polite">
+  <div class="allow-arrow">👆</div>
+  <div class="allow-text">휴대폰에 뜬 창에서<br><b>'허용'</b>을 눌러 주세요</div>
+  <div class="allow-sub">친구들에게 대략적인 위치(약 300m 범위)만 보여요</div>
+</div>
 <!-- 위치 권한 안내 -->
 <div class="modal hidden" id="locSheet">
   <div class="modal-card loc-card">
@@ -324,11 +351,15 @@
       <button class="btn btn-ghost" id="locLater" style="margin-top:8px">나중에 할게요</button>
     </div>
     <div id="locDenied" class="hidden">
-      <h3>위치 권한이 꺼져 있어요</h3>
-      <p class="hint" style="font-size:14px">한 번 거부하면 브라우저 정책상 앱이 허용 창을 다시 띄울 수 없어요. 아래 방법으로 직접 켜 주세요.</p>
-      <div class="loc-steps" id="locSteps"></div>
-      <button class="btn btn-primary" id="locRetry" style="margin-top:14px">허용했어요, 다시 확인</button>
-      <button class="btn btn-ghost" id="locManual" style="margin-top:8px">지도에서 내 위치 직접 지정</button>
+      <h3>위치를 가져오지 못했어요</h3>
+      <p class="hint" style="font-size:14.5px;color:var(--ink2)">괜찮아요! 지도에서 <b>지금 있는 곳을 손가락으로 콕</b> 누르면 바로 공유할 수 있어요.</p>
+      <button class="btn btn-accent" id="locManual" style="margin-top:14px;font-size:17px;padding:17px">📍 지도에서 내 위치 콕 누르기</button>
+      <button class="btn btn-ghost hidden" id="locOtherBrowser" style="margin-top:8px;font-size:15.5px"></button>
+      <details class="loc-more">
+        <summary>휴대폰 위치를 켜는 방법 보기</summary>
+        <div class="loc-steps" id="locSteps"></div>
+        <button class="btn btn-ghost" id="locRetry" style="margin-top:10px">켰어요, 다시 확인</button>
+      </details>
       <button class="link" id="locClose" style="display:block;margin:12px auto 0">닫기</button>
     </div>
   </div>
@@ -370,6 +401,8 @@
 </div>
 
 <script>
+/* 다른 브라우저로 넘어올 때 방 정보는 ?room= 으로 옴 → 주소 # 뒤로 옮김 */
+(()=>{ try{ const u=new URL(location.href), r=u.searchParams.get('room'); if(r){ u.searchParams.delete('room'); history.replaceState(null,'',u.pathname+u.search+'#'+r); } }catch(e){} })();
 /* =========================================================
    설정값
    ========================================================= */
@@ -658,10 +691,24 @@ function stepsHtml(){
   else h+=`<b>PC 브라우저</b><ol><li>주소창 왼쪽 <b>자물쇠(사이트 정보)</b> 아이콘</li><li><b>위치</b> → <b>허용</b></li><li>페이지가 다시 확인할 때까지 잠깐 기다리거나 아래 버튼을 눌러 주세요</li></ol>`;
   return h;
 }
+// 안드로이드: 브라우저마다 위치 허용이 따로라서, 다른 브라우저로 열면 허용 창이 새로 뜸
+function setupOtherBrowser(){
+  const ua=navigator.userAgent, b=$('locOtherBrowser');
+  if(!/Android/.test(ua) || /KAKAOTALK/i.test(ua)){ b.classList.add('hidden'); return; }
+  const samsung=/SamsungBrowser/.test(ua);
+  const pkg = samsung ? 'com.android.chrome' : 'com.sec.android.app.sbrowser';
+  b.textContent = samsung ? '🌐 Chrome으로 다시 열기' : '🌐 삼성 인터넷으로 다시 열기';
+  b.classList.remove('hidden');
+  b.onclick = () => {
+    const u = new URL(location.href); u.hash=''; if(room.secret) u.searchParams.set('room', roomHashPart());
+    const target = u.toString().replace(/^https?:\/\//,'');
+    location.href = `intent://${target}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
+  };
+}
 function showLoc(which){
   $('locAsk').classList.toggle('hidden', which!=='ask');
   $('locDenied').classList.toggle('hidden', which!=='denied');
-  if(which==='denied') $('locSteps').innerHTML = stepsHtml();
+  if(which==='denied'){ $('locSteps').innerHTML = stepsHtml(); setupOtherBrowser(); }
   $('locSheet').classList.remove('hidden');
 }
 function hideLoc(){ $('locSheet').classList.add('hidden'); }
@@ -678,25 +725,28 @@ async function initGps(){
     if(p.state==='granted') return startGps();
     if(p.state==='denied'){ gpsState='denied'; setGps('bad','위치 꺼짐 · 켜기'); return showLoc('denied'); }
   }
-  // 허용 창을 띄울 수 있는 상태(처음·새로고침·아직 거부 전)면 휴대폰 허용 창을 바로 띄움
-  startGps();
+  // 허용 창을 띄울 수 있는 상태(처음·새로고침·아직 거부 전)면 휴대폰 허용 창을 바로 띄우고, 화면에 크게 안내
+  showAllowHint(); startGps();
 }
+function showAllowHint(){ $('allowHint').classList.remove('hidden'); clearTimeout(showAllowHint.t); showAllowHint.t=setTimeout(hideAllowHint, 25000); }
+function hideAllowHint(){ $('allowHint').classList.add('hidden'); }
 function startGps(){
   if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; }
   gpsState='asking'; setGps('warn','위치 찾는 중');
   gpsWatch = navigator.geolocation.watchPosition(p => {
-    gpsState='on';
+    gpsState='on'; hideAllowHint();
     if(me.manual) return;
     me.pos = { lat:p.coords.latitude, lng:p.coords.longitude }; me.acc = p.coords.accuracy;
     setGps('ok', me.acc ? `GPS ±${Math.round(me.acc)}m` : 'GPS 사용 중');
     updateMe(); publish();
   }, err => {
+    hideAllowHint();
     if(me.manual) return;
     if(err.code===1){ gpsState='denied'; setGps('bad','위치 꺼짐 · 켜기'); showLoc('denied'); return; }
     gpsState='error'; setGps('bad', err.code===3 ? '위치 응답 지연' : '위치 확인 불가');
   }, { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
 }
-$('locAllow').onclick = () => { hideLoc(); startGps(); };   // 버튼을 누른 순간 휴대폰 허용 창이 뜸
+$('locAllow').onclick = () => { hideLoc(); showAllowHint(); startGps(); };   // 버튼을 누른 순간 휴대폰 허용 창이 뜸
 $('locLater').onclick = () => { hideLoc(); toast('위쪽 위치 표시를 누르면 언제든 허용할 수 있어요', 3200); };
 $('locClose').onclick = hideLoc;
 $('locRetry').onclick = async () => {
