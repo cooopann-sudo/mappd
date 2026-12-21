@@ -678,7 +678,8 @@ async function initGps(){
     if(p.state==='granted') return startGps();
     if(p.state==='denied'){ gpsState='denied'; setGps('bad','위치 꺼짐 · 켜기'); return showLoc('denied'); }
   }
-  setGps('warn','위치 허용 필요'); showLoc('ask');
+  // 허용 창을 띄울 수 있는 상태(처음·새로고침·아직 거부 전)면 휴대폰 허용 창을 바로 띄움
+  startGps();
 }
 function startGps(){
   if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; }
