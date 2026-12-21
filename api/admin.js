@@ -15,11 +15,7 @@ export default {
       if (!adminReady()) return json({ ok: false, message: '관리자 계정이 아직 설정되지 않았어요. (Vercel 환경변수 ADMIN_ID, ADMIN_PASSWORD)' }, 503);
       if (await rateLimited('admin', ip, 10)) return json({ ok: false, message: '너무 여러 번 틀렸어요. 10분 뒤에 다시 시도해 주세요.' }, 429);
       const v = await adminLogin(b.id, b.password);
-      if (!v || typeof v === 'object') {
-        await new Promise(r => setTimeout(r, 800));
-        const why = v && v.fail === 'id' ? '아이디가 맞지 않아요.' : v && v.fail === 'pw' ? '아이디는 맞는데 비밀번호가 맞지 않아요.' : '아이디 또는 비밀번호가 맞지 않아요.';
-        return json({ ok: false, message: why, got: { idLen: String(b.id || '').trim().length, pwLen: String(b.password || '').trim().length } }, 401);
-      }
+      if (!v) { await new Promise(r => setTimeout(r, 800)); return json({ ok: false, message: '아이디 또는 비밀번호가 맞지 않아요.' }, 401); }
       await resetLimit('admin', ip);
       return json({ ok: true }, 200, { 'set-cookie': cookie(encodeURIComponent(v), 12 * 3600) });
     }

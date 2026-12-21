@@ -638,7 +638,7 @@ $('manualBtn').onclick = () => {
 const icon = html => L.divIcon({ html, className:'lf-icon', iconSize:[0,0], iconAnchor:[0,0] });
 function initMap(){
   map = L.map('map', { zoomControl:false }).setView([37.5665,126.9780], 15);
-  L.tileLayer(TILE_URL, { maxZoom:19, attribution:TILE_ATTR }).addTo(map);
+  L.tileLayer(TILE_URL, { maxZoom:19, attribution:TILE_ATTR, referrerPolicy:'strict-origin-when-cross-origin' }).addTo(map);
   map.attributionControl.setPrefix(false);
   map.on('click', e => {
     if(!pickMode) return;
