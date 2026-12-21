@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f6f7f9">
+<title>어디야 — 관리자</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{--ink:#14161c;--ink2:#3a3f4b;--mute:#8a90a0;--line:#eceef2;--bg:#f6f7f9;--accent:#ff5a4e;--ok:#1fb67a}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;font-family:"Pretendard Variable",Pretendard,-apple-system,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  main{max-width:480px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;gap:10px;margin:4px 2px 18px}
+  .dot{width:26px;height:26px;border-radius:50% 50% 50% 4px;background:var(--accent);transform:rotate(-45deg);position:relative;flex:none}
+  .dot::after{content:"";position:absolute;inset:8px;background:#fff;border-radius:50%}
+  .top h1{font-size:19px;margin:0;letter-spacing:-.4px;flex:1}
+  .back{font-size:13.5px;font-weight:700;color:var(--ink2);text-decoration:none;padding:8px 10px 8px 4px;min-width:84px}
+  #logoutBtn.hidden{display:block!important;visibility:hidden}
+  .top button{font-size:13px;font-weight:600;color:var(--ink2);padding:8px 10px;border-radius:10px;background:#fff;border:1px solid var(--line)}
+  .card{background:#fff;border-radius:20px;padding:18px 16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(20,22,28,.03)}
+  .card h2{font-size:16px;margin:0 0 12px;letter-spacing:-.3px;display:flex;align-items:center;justify-content:space-between}
+  .card h2 small{font-size:12.5px;color:var(--mute);font-weight:500}
+  label,.lab{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:12px 0 6px}
+  input{width:100%;padding:14px;border:1.5px solid #e7e9ee;border-radius:13px;font-size:16px;outline:none;background:#fff}
+  input:focus{border-color:var(--ink)}
+  .big{font-size:24px;font-weight:800;letter-spacing:8px;text-align:center;font-variant-numeric:tabular-nums}
+  .btn{display:block;width:100%;padding:15px;border-radius:13px;background:var(--ink);color:#fff;font-weight:700;font-size:15.5px;margin-top:14px}
+  .btn:disabled{background:#c5c9d2}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.5px solid #e7e9ee}
+  .btn.danger{background:#fff;color:#d63d32;border:1.5px solid #f6d3cf}
+  .btn.danger.arm{background:#d63d32;color:#fff;border-color:#d63d32}
+  .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+  .seg button{padding:11px 4px;border-radius:12px;border:1.5px solid #e7e9ee;background:#fff;font-weight:600;font-size:13.5px;color:var(--ink2)}
+  .seg button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .err{color:#d63d32;font-size:14px;margin-top:10px;min-height:20px;line-height:1.5}
+  .status{display:flex;align-items:center;gap:12px}
+  .status .txt{flex:1}
+  .status b{display:block;font-size:15px}
+  .status small{color:var(--mute);font-size:12.5px}
+  .switch{width:50px;height:30px;border-radius:999px;background:#d5d8df;position:relative;transition:background .2s;flex:none}
+  .switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on{background:var(--ok)}
+  .switch.on::after{transform:translateX(20px)}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+  .stat{background:var(--bg);border-radius:14px;padding:12px}
+  .stat b{display:block;font-size:20px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .stat small{color:var(--mute);font-size:12px}
+  .code{display:flex;align-items:center;gap:10px;padding:14px 0;border-top:1px solid var(--line)}
+  .code:first-of-type{border-top:0}
+  .code .c{font-size:20px;font-weight:800;letter-spacing:3px;font-variant-numeric:tabular-nums;min-width:72px}
+  .code .meta{flex:1;min-width:0}
+  .code .meta b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .code .meta small{display:block;color:var(--mute);font-size:12px;line-height:1.5}
+  .code.dead .c{color:#c5c9d2;text-decoration:line-through}
+  .mini{padding:9px 10px;border-radius:10px;border:1.5px solid #e7e9ee;background:#fff;font-size:12.5px;font-weight:700;white-space:nowrap}
+  .mini.del{color:#d63d32;border-color:#f6d3cf}
+  .mini.del.arm{background:#d63d32;color:#fff;border-color:#d63d32}
+  .tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;background:#eaf0ff;color:#2f5ad8;margin-left:4px;vertical-align:1px}
+  .tag.red{background:#fff0ee;color:#d63d32}
+  .log{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .log:first-of-type{border-top:0}
+  .log span{color:var(--mute);font-size:12.5px;white-space:nowrap}
+  .empty{color:var(--mute);font-size:14px;padding:6px 0 2px;line-height:1.6}
+  .help{font-size:13px;color:var(--ink2);line-height:1.65;background:#fff8ec;border:1px solid #f6dfb5;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+  .help code{background:#fff;padding:1px 6px;border-radius:6px;font-size:12.5px}
+  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  .hidden{display:none!important}
+  @media(min-width:600px){main{padding-top:36px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/" class="back" aria-label="이용자 화면으로">‹ 이용자 화면</a><h1 style="text-align:center">관리자</h1><button id="logoutBtn" class="hidden">로그아웃</button></div>
+
+  <!-- 로그인 -->
+  <section id="loginView" class="card">
+    <h2>관리자 로그인</h2>
+    <label for="aid" style="margin-top:0">아이디</label>
+    <input id="aid" autocomplete="username" autocapitalize="none" spellcheck="false">
+    <label for="pw">비밀번호</label>
+    <input id="pw" type="password" autocomplete="current-password">
+    <button class="btn" id="loginBtn">로그인</button>
+    <div class="err" id="loginErr"></div>
+  </section>
+
+  <!-- 대시보드 -->
+  <section id="dash" class="hidden">
+    <div class="help hidden" id="noStore">
+      <b>저장소가 아직 연결되지 않았어요.</b><br>코드 추가·삭제와 입장 기록은 Vercel 프로젝트 → Storage에서 <b>Upstash for Redis</b>를 만들어 연결하고 다시 배포하면 쓸 수 있어요.
+    </div>
+
+    <div class="card">
+      <div class="status">
+        <div class="txt"><b id="openText">서비스 열림</b><small id="openSub">입장 코드가 있으면 누구나 들어올 수 있어요</small></div>
+        <button class="switch on" id="openSwitch" role="switch" aria-checked="true" aria-label="서비스 열기/닫기"></button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sCodes">0</b><small>사용 중인 코드</small></div>
+        <div class="stat"><b id="sToday">0</b><small>오늘 입장</small></div>
+        <div class="stat"><b id="sTotal">0</b><small>누적 입장</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>입장 코드 추가</h2>
+      <div class="seg" id="kindSeg">
+        <button data-k="manual" class="on">직접 정하기</button><button data-k="auto">자동 만들기</button>
+      </div>
+      <div id="manualBox">
+        <label for="newCode">코드 (숫자·영문 4~12자)</label>
+        <input id="newCode" class="big" inputmode="numeric" maxlength="12" placeholder="1234" autocomplete="off">
+      </div>
+      <div id="autoBox" class="hidden">
+        <span class="lab">자릿수</span>
+        <div class="seg" id="digitSeg"><button data-d="4">4자리</button><button data-d="6" class="on">6자리</button><button data-d="8">8자리</button></div>
+      </div>
+      <label for="memo">메모 (누구에게 줬는지)</label>
+      <input id="memo" maxlength="30" placeholder="예: 대학 동기 모임">
+      <span class="lab">사용 기간</span>
+      <div class="seg" id="daySeg"><button data-d="0" class="on">무기한</button><button data-d="1">1일</button><button data-d="7">7일</button><button data-d="30">30일</button></div>
+      <button class="btn" id="addBtn">코드 추가</button>
+      <div class="err" id="addErr"></div>
+    </div>
+
+    <div class="card">
+      <h2>입장 코드 <small id="codeCount"></small></h2>
+      <div id="codes"></div>
+    </div>
+
+    <div class="card">
+      <h2>최근 입장 기록 <small>최근 50건</small></h2>
+      <div id="logins"></div>
+    </div>
+
+    <div class="card">
+      <h2>보안</h2>
+      <div class="empty" style="padding-top:0">지금까지 입장한 모든 기기를 내보내요. 다시 들어오려면 코드를 새로 입력해야 해요.</div>
+      <button class="btn danger" id="logoutAllBtn">모든 기기 다시 로그인시키기</button>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state = null, kind = 'manual', digits = 6, days = 0;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('show'),2200); }
+async function api(action, body={}){
+  const r = await fetch('/api/admin', { method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({ action, ...body }) });
+  const j = await r.json().catch(()=>({ ok:false, message:'서버 응답을 읽지 못했어요.' }));
+  if(j.auth === false){ showLogin(); }
+  return j;
+}
+const ago = ts => { const s=(Date.now()-ts)/1000; if(s<60) return '방금'; if(s<3600) return Math.floor(s/60)+'분 전'; if(s<86400) return Math.floor(s/3600)+'시간 전'; return Math.floor(s/86400)+'일 전'; };
+const dateK = ts => new Date(ts).toLocaleDateString('ko-KR',{month:'long',day:'numeric'});
+const linkFor = c => `${location.origin}/?code=${encodeURIComponent(c)}`;
+async function copy(text, msg){ try{ await navigator.clipboard.writeText(text); toast(msg||'복사했어요'); }catch(e){ prompt('복사해 주세요', text); } }
+// 위험한 버튼은 두 번 눌러야 실행 (확인 창 대신)
+function twoTap(btn, label, fn){
+  if(btn.classList.contains('arm')){ btn.classList.remove('arm'); fn(); return; }
+  const old = btn.textContent; btn.classList.add('arm'); btn.textContent = label;
+  setTimeout(()=>{ if(btn.classList.contains('arm')){ btn.classList.remove('arm'); btn.textContent = old; } }, 3000);
+}
+
+function showLogin(){ $('loginView').classList.remove('hidden'); $('dash').classList.add('hidden'); $('logoutBtn').classList.add('hidden'); }
+async function load(){
+  const j = await api('state');
+  if(!j.ok) return false;
+  state = j;
+  $('loginView').classList.add('hidden'); $('dash').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+  render(); return true;
+}
+function render(){
+  const s = state, now = Date.now();
+  $('noStore').classList.toggle('hidden', s.store);
+  $('openSwitch').classList.toggle('on', !s.closed); $('openSwitch').setAttribute('aria-checked', !s.closed);
+  $('openText').textContent = s.closed ? '서비스 닫힘' : '서비스 열림';
+  $('openSub').textContent = s.closed ? '지금은 아무도 들어올 수 없어요' : '입장 코드가 있으면 누구나 들어올 수 있어요';
+  const live = s.codes.filter(c => !c.expires || c.expires > now);
+  $('sCodes').textContent = live.length;
+  const today = new Date(); today.setHours(0,0,0,0);
+  $('sToday').textContent = s.logins.filter(l => l.at >= today.getTime()).length;
+  $('sTotal').textContent = s.codes.reduce((a,c)=>a+(c.uses||0),0);
+  $('codeCount').textContent = s.codes.length ? `${s.codes.length}개` : '';
+  $('codes').innerHTML = s.codes.length ? s.codes.map(c => {
+    const dead = c.expires && c.expires <= now;
+    const exp = c.expires ? (dead ? '기간 끝남' : `${dateK(c.expires)}까지`) : '무기한';
+    return `<div class="code${dead?' dead':''}">
+      <div class="c">${esc(c.code)}</div>
+      <div class="meta"><b>${esc(c.memo || '메모 없음')}${c.env?'<span class="tag">환경변수</span>':''}${dead?'<span class="tag red">만료</span>':''}</b>
+        <small>${exp} · 입장 ${c.uses||0}회${c.last?` · 마지막 ${ago(c.last)}`:''}</small></div>
+      <button class="mini" data-link="${esc(c.code)}">링크</button>
+      ${c.env ? '' : `<button class="mini del" data-del="${esc(c.code)}">삭제</button>`}
+    </div>`;
+  }).join('') : '<div class="empty">아직 코드가 없어요. 위에서 첫 코드를 추가해 주세요.</div>';
+  $('logins').innerHTML = s.logins.length ? s.logins.map(l =>
+    `<div class="log"><div><b>${esc(l.code)}</b> · ${esc(l.memo || '메모 없음')} · ${esc(l.device||'')}</div><span>${ago(l.at)}</span></div>`
+  ).join('') : '<div class="empty">아직 입장 기록이 없어요.</div>';
+}
+
+$('loginBtn').onclick = async () => {
+  $('loginErr').textContent=''; $('loginBtn').disabled=true;
+  const j = await api('login', { id: $('aid').value, password: $('pw').value });
+  $('loginBtn').disabled=false;
+  if(!j.ok){ $('loginErr').textContent = j.message; return; }
+  $('pw').value=''; load();
+};
+$('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') $('loginBtn').click(); });
+$('logoutBtn').onclick = async () => { await api('logout'); location.href='/'; };
+
+function seg(id, fn){ $(id).addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; [...$(id).children].forEach(x=>x.classList.toggle('on',x===b)); fn(b); }); }
+seg('kindSeg', b=>{ kind=b.dataset.k; $('manualBox').classList.toggle('hidden', kind!=='manual'); $('autoBox').classList.toggle('hidden', kind!=='auto'); });
+seg('digitSeg', b=>{ digits=+b.dataset.d; });
+seg('daySeg', b=>{ days=+b.dataset.d; });
+$('newCode').addEventListener('input', ()=>{ $('newCode').value = $('newCode').value.toUpperCase().replace(/[^0-9A-Z]/g,''); $('addErr').textContent=''; });
+
+$('addBtn').onclick = async () => {
+  $('addErr').textContent='';
+  if(kind==='manual' && $('newCode').value.length < 4){ $('addErr').textContent='코드를 4자 이상 입력해 주세요.'; return; }
+  $('addBtn').disabled = true;
+  const j = await api('add', { code: kind==='manual' ? $('newCode').value : '', digits, days, memo: $('memo').value });
+  $('addBtn').disabled = false;
+  if(!j.ok){ $('addErr').textContent = j.message; return; }
+  $('newCode').value=''; $('memo').value='';
+  toast(`코드 ${j.code}를 추가했어요`);
+  await load();
+};
+$('codes').addEventListener('click', e=>{
+  const l = e.target.closest('[data-link]'); if(l){ copy(linkFor(l.dataset.link), '입장 링크를 복사했어요. 링크를 열면 코드가 자동으로 입력돼요.'); return; }
+  const d = e.target.closest('[data-del]'); if(d){ twoTap(d, '한 번 더', async ()=>{ const j=await api('remove',{code:d.dataset.del}); if(j.ok){ toast('삭제했어요. 이 코드로 들어온 기기도 막혀요.'); load(); } else toast(j.message); }); }
+});
+$('openSwitch').onclick = async () => {
+  const closed = !state.closed;
+  const j = await api('setClosed', { closed });
+  if(!j.ok){ toast(j.message); return; }
+  state.closed = closed; render(); toast(closed ? '서비스를 닫았어요' : '서비스를 열었어요');
+};
+$('logoutAllBtn').onclick = () => twoTap($('logoutAllBtn'), '한 번 더 누르면 모두 내보내요', async ()=>{
+  const j = await api('logoutAll'); toast(j.ok ? '모든 기기를 내보냈어요' : j.message); $('logoutAllBtn').textContent='모든 기기 다시 로그인시키기';
+});
+load();
+</script>
+</body>
+</html>

@@ -2,8 +2,15 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<meta name="theme-color" content="#14161c">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="어디야">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg">
+<link rel="apple-touch-icon" href="/icon.svg">
 <title>어디야 — 친구 위치 공유</title>
 <meta name="description" content="초대 링크 하나로 친구들과 실시간 위치를 공유하는 지도 웹앱">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
@@ -21,12 +28,18 @@
   button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
   input{font:inherit}
   .hidden{display:none!important}
+  /* 모바일 우선: 휴대폰은 전체 화면, 큰 화면에서는 가운데 휴대폰 크기 프레임 */
+  #phone{position:fixed;inset:0;overflow:hidden;background:#fff}
+  @media(min-width:600px){
+    body{background:#dfe3ea}
+    #phone{inset:auto;top:50%;left:50%;width:420px;height:min(880px,calc(100vh - 40px));transform:translate(-50%,-50%);border-radius:32px;box-shadow:0 30px 80px rgba(20,22,28,.25)}
+  }
 
   /* ---------- 시작 화면 ---------- */
-  #onboard{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + env(safe-area-inset-bottom));background:
+  #onboard{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;padding:calc(68px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));background:
     radial-gradient(120% 70% at 100% 0%, #ffe3df 0%, transparent 60%),
     radial-gradient(90% 60% at 0% 100%, #e5ecff 0%, transparent 60%), #fff;z-index:50}
-  .ob-inner{max-width:400px;width:100%;margin:0 auto}
+  .ob-inner{max-width:400px;width:100%;margin:auto}
   .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;letter-spacing:-.2px;color:var(--ink2)}
   .logo-dot{width:28px;height:28px;border-radius:50% 50% 50% 4px;background:var(--accent);transform:rotate(-45deg);box-shadow:0 6px 14px rgba(255,90,78,.35);position:relative}
   .logo-dot::after{content:"";position:absolute;inset:9px;background:#fff;border-radius:50%}
@@ -49,28 +62,30 @@
   .fine{font-size:12.5px;color:var(--mute);line-height:1.6;margin-top:18px;display:flex;gap:8px}
 
   /* ---------- 지도 화면 ---------- */
-  #app{position:fixed;inset:0}
+  #app{position:absolute;inset:0}
   #map{position:absolute;inset:0;background:#e8ebef;z-index:0}
   .topbar{position:absolute;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));display:flex;gap:8px;align-items:center;z-index:10;pointer-events:none}
-  .pill{pointer-events:auto;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);padding:10px 14px;border-radius:999px;box-shadow:var(--shadow);font-size:13.5px;font-weight:600}
+  .pill{pointer-events:auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);padding:9px 12px;white-space:nowrap;border-radius:999px;box-shadow:var(--shadow);font-size:13.5px;font-weight:600}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--mute)}
   .dot.ok{background:var(--ok);box-shadow:0 0 0 4px rgba(31,182,122,.18)}
   .dot.warn{background:var(--warn)}
   .dot.bad{background:var(--accent)}
   .spacer{flex:1}
-  .icon-btn{pointer-events:auto;width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
+  .icon-btn{pointer-events:auto;width:46px;height:46px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:grid;place-items:center}
   .icon-btn svg{width:20px;height:20px}
 
   .fabs{position:absolute;right:12px;z-index:10;display:flex;flex-direction:column;gap:10px;transition:bottom .25s}
 
-  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,22,28,.12);padding:8px 16px calc(14px + env(safe-area-inset-bottom));max-height:58vh;display:flex;flex-direction:column}
-  @media(min-width:760px){.sheet{left:16px;right:auto;bottom:16px;width:380px;border-radius:22px;max-height:calc(100vh - 100px)}}
-  .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 10px}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:20;background:#fff;border-radius:22px 22px 0 0;box-shadow:0 -8px 30px rgba(20,22,28,.12);padding:0 16px calc(12px + env(safe-area-inset-bottom));max-height:56%;display:flex;flex-direction:column}
+  .grab-area{padding:8px 0 10px;margin:0 -16px;cursor:grab;touch-action:none}
+  .grab{width:40px;height:5px;border-radius:3px;background:#d5d8df;margin:0 auto}
+  .sheet.collapsed .list,.sheet.collapsed #modeNotice,.sheet.collapsed .sub-actions,.sheet.collapsed #timer{display:none}
+  .sheet-head{cursor:pointer}
   .sheet-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
   .sheet-head h2{font-size:18px;margin:0;letter-spacing:-.4px}
   .sheet-head small{color:var(--mute);font-size:13px}
   .list{overflow:auto;margin:0 -16px;padding:0 16px;flex:1;min-height:60px}
-  .row{display:flex;align-items:center;gap:12px;padding:11px 8px;margin:0 -8px;border-radius:12px;cursor:pointer;width:calc(100% + 16px);text-align:left}
+  .row{display:flex;align-items:center;gap:12px;padding:12px 8px;min-height:60px;margin:0 -8px;border-radius:12px;cursor:pointer;width:calc(100% + 16px);text-align:left}
   .row:hover{background:var(--bg)}
   .av{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;position:relative}
   .av .st{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--mute)}
@@ -91,7 +106,7 @@
   .switch.on i::after{transform:translateX(16px)}
   .link{color:var(--ink2);text-decoration:underline;text-underline-offset:3px;font-size:13px}
 
-  .toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:100;pointer-events:none;max-width:calc(100% - 32px);text-align:center;line-height:1.45}
+  .toast{position:absolute;left:50%;top:calc(70px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-8px);background:var(--ink);color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;z-index:100;pointer-events:none;max-width:calc(100% - 32px);text-align:center;line-height:1.45}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
   .overlay{position:absolute;inset:0;display:grid;place-items:center;z-index:30;background:rgba(246,247,249,.94);padding:24px;text-align:center}
@@ -135,17 +150,72 @@
   .timer.off{background:#fff4f2}
   .timer b{color:var(--ink)}
   .timer button{font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
-  .modal{position:fixed;inset:0;z-index:60;background:rgba(20,22,28,.38);display:flex;align-items:flex-end;justify-content:center}
-  .modal-card{background:#fff;width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
-  @media(min-width:760px){.modal{align-items:center}.modal-card{border-radius:22px}}
+  .modal{position:absolute;inset:0;z-index:60;background:rgba(20,22,28,.38);display:flex;align-items:flex-end;justify-content:center}
+  .modal-card{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));max-height:88vh;overflow:auto}
   .modal-card h3{margin:2px 0 4px;font-size:19px;letter-spacing:-.4px}
   .modal-card .hint{font-size:12.5px;color:var(--mute);line-height:1.55;margin:6px 0 0}
   .set-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
   .set-row b{font-size:15px}
+  .set-row > div:first-child{flex:1;min-width:0;padding-right:14px}
+  .set-row .switch{flex:none}
   .mk-crown{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:16px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 </style>
 </head>
 <body>
+<div id="phone">
+<!-- 관리자 버튼·로그인 창 (lib/adminLogin.js 와 같은 내용) -->
+<style>
+  .adm-btn{width:auto!important;margin:0!important;position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));z-index:40;display:flex;align-items:center;gap:6px;padding:8px 12px 8px 10px;border-radius:999px;background:rgba(255,255,255,.95);border:1px solid #e7e9ee;box-shadow:0 4px 14px rgba(20,22,28,.08);font:inherit;font-size:13px;font-weight:700;color:#3a3f4b;cursor:pointer}
+  .adm-btn svg{width:16px;height:16px}
+  .adm-modal{position:fixed;inset:0;z-index:200;background:rgba(20,22,28,.4);display:flex;align-items:flex-end;justify-content:center}
+  .adm-modal.hidden{display:none}
+  .adm-card{width:100%;max-width:480px;background:#fff;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom));font-family:inherit}
+  @media(min-width:600px){.adm-modal{align-items:center}.adm-card{border-radius:22px;max-width:380px}}
+  .adm-card h3{margin:0 0 4px;font-size:19px;letter-spacing:-.4px;color:#14161c}
+  .adm-card p{margin:0 0 14px;font-size:13px;color:#8a90a0}
+  .adm-card label{display:block;font-size:13px;font-weight:600;color:#3a3f4b;margin:10px 0 6px}
+  .adm-card input{width:100%;box-sizing:border-box;padding:14px;border:1.5px solid #e7e9ee;border-radius:13px;font:inherit;font-size:16px;outline:none;color:#14161c;background:#fff;letter-spacing:normal;text-align:left;font-weight:400}
+  .adm-card input:focus{border-color:#14161c}
+  .adm-row{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}
+  .adm-row button{padding:15px;border-radius:13px;font:inherit;font-weight:700;font-size:15px;cursor:pointer;border:0;margin:0}
+  .adm-cancel{background:#f1f2f5;color:#3a3f4b}
+  .adm-go{background:#14161c;color:#fff}
+  .adm-go:disabled{background:#c5c9d2}
+  .adm-err{min-height:20px;margin-top:10px;color:#d63d32;font-size:13.5px}
+</style>
+<button class="adm-btn" id="admOpen" type="button" aria-label="관리자 로그인">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>관리자
+</button>
+<div class="adm-modal hidden" id="admModal" role="dialog" aria-modal="true" aria-labelledby="admTitle">
+  <form class="adm-card" id="admForm" autocomplete="on">
+    <h3 id="admTitle">관리자 로그인</h3>
+    <p>입장 코드와 서비스를 관리해요.</p>
+    <label for="admId">아이디</label>
+    <input id="admId" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="admPw">비밀번호</label>
+    <input id="admPw" name="password" type="password" autocomplete="current-password" required>
+    <div class="adm-err" id="admErr" role="alert"></div>
+    <div class="adm-row"><button type="button" class="adm-cancel" id="admCancel">취소</button><button type="submit" class="adm-go" id="admGo">로그인</button></div>
+  </form>
+</div>
+<script>
+(function(){
+  var m=document.getElementById('admModal'), f=document.getElementById('admForm'), err=document.getElementById('admErr'), go=document.getElementById('admGo');
+  function open(){ fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:'{"action":"state"}'}).then(function(r){return r.json()}).then(function(j){ if(j.ok){ location.href='/admin'; } else { m.classList.remove('hidden'); setTimeout(function(){document.getElementById('admId').focus()},50); } }).catch(function(){ m.classList.remove('hidden'); }); }
+  document.getElementById('admOpen').onclick=open; window.openAdmin=open;
+  document.getElementById('admCancel').onclick=function(){ m.classList.add('hidden'); err.textContent=''; };
+  m.addEventListener('click',function(e){ if(e.target===m){ m.classList.add('hidden'); } });
+  f.addEventListener('submit',function(e){
+    e.preventDefault(); err.textContent=''; go.disabled=true; go.textContent='확인 중…';
+    fetch('/api/admin',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({action:'login',id:document.getElementById('admId').value,password:document.getElementById('admPw').value})})
+      .then(function(r){return r.json()}).then(function(j){
+        if(j.ok){ location.href='/admin'; return; }
+        err.textContent=j.message||'로그인하지 못했어요.'; go.disabled=false; go.textContent='로그인';
+      }).catch(function(){ err.textContent='네트워크 오류예요.'; go.disabled=false; go.textContent='로그인'; });
+  });
+})();
+</script>
+<style>.adm-btn{z-index:60}.adm-modal{position:absolute}#phone.in-app .adm-btn{display:none}</style>
 
 <!-- 시작 화면 -->
 <section id="onboard">
@@ -179,7 +249,7 @@
 
     <button id="startBtn" class="btn btn-primary" disabled>새 방 만들기</button>
 
-    <p class="fine"><span>🔒</span><span>위치는 기기에서 암호화한 뒤 전송하고 서버에 저장하지 않아요. 초대 링크를 가진 사람만 풀 수 있고, '대표만 보기' 방에서는 구성원 위치를 대표만 풀 수 있어요.</span></p>
+    <p class="fine"><span>🔒</span><span>기본으로 <b>약 300m 범위의 대략적인 위치</b>만 공유해서 집 위치가 드러나지 않아요. 위치는 기기에서 암호화한 뒤 전송하고 서버에 저장하지 않아요. 초대 링크를 가진 사람만 풀 수 있고, '대표만 보기' 방에서는 구성원 위치를 대표만 풀 수 있어요.</span></p>
   </div>
 </section>
 
@@ -188,6 +258,9 @@
   <div id="map"></div>
 
   <div class="topbar">
+    <button class="icon-btn" id="admTop" title="관리자" aria-label="관리자 로그인" onclick="openAdmin()" style="width:40px;height:40px">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    </button>
     <div class="pill"><span class="dot" id="netDot"></span><span id="netText">연결 중…</span></div>
     <div class="pill"><span class="dot" id="gpsDot"></span><span id="gpsText">GPS 확인 중</span></div>
     <div class="spacer"></div>
@@ -206,8 +279,8 @@
   </div>
 
   <div class="sheet" id="sheet">
-    <div class="grab"></div>
-    <div class="sheet-head"><h2 id="sheetTitle">함께하는 친구</h2><small id="countText"></small></div>
+    <div class="grab-area" id="grab"><div class="grab"></div></div>
+    <div class="sheet-head" id="sheetHead"><h2 id="sheetTitle">함께하는 친구</h2><small id="countText"></small></div>
     <div id="modeNotice" class="notice hidden"></div>
     <div class="list" id="list"></div>
     <div class="timer" id="timer"></div>
@@ -230,6 +303,12 @@
     <h3>위치 공유 설정</h3>
     <div class="set-row"><b>내 위치 공유</b><div class="switch on" id="shareSwitch" role="switch" aria-checked="true"><i></i></div></div>
 
+    <span class="label">내 위치 정확도</span>
+    <div class="seg two" id="precSeg">
+      <button data-p="approx">대략 (약 300m)</button><button data-p="exact">정확하게</button>
+    </div>
+    <p class="hint">'대략'으로 두면 친구에게 내 위치가 약 300m 범위의 원으로 보이고, 집 안에서 움직여도 같은 자리로 표시돼서 정확한 집 위치가 드러나지 않아요. 만나기 직전에만 '정확하게'로 바꾸는 걸 추천해요.</p>
+
     <span class="label">공유 시간</span>
     <div class="seg" id="durSeg2">
       <button data-min="30">30분</button><button data-min="60">1시간</button><button data-min="180">3시간</button><button data-min="0">계속</button>
@@ -242,6 +321,8 @@
     </div>
     <p class="hint">웹앱은 화면을 닫거나 다른 앱으로 넘어가면 휴대폰이 GPS 전송을 멈춰요(브라우저 정책). 그래서 나간 뒤에 친구에게 <b>마지막 위치를 회색으로 남길지</b>, <b>바로 지울지</b>를 고를 수 있어요. 다시 들어오면 자동으로 이어서 공유돼요.</p>
 
+    <div class="set-row" id="wakeRow"><div><b>화면 켜두기</b><p class="hint" style="margin:2px 0 0">켜 두면 이 화면에 있는 동안 휴대폰이 잠기지 않아 위치가 계속 공유돼요.</p></div><div class="switch" id="wakeSwitch" role="switch" aria-checked="false"><i></i></div></div>
+
     <span class="label">이 방</span>
     <p class="hint" id="roomInfo" style="margin-top:0"></p>
 
@@ -250,6 +331,7 @@
 </div>
 
 <div class="toast" id="toast"></div>
+</div>
 
 <script>
 /* =========================================================
@@ -269,6 +351,8 @@ const ONLINE_MS = 60 * 1000;
 const DROP_MS = 12 * 60 * 60 * 1000;
 const HEARTBEAT_MS = 20 * 1000;
 const MIN_MOVE_M = 8;
+const CELL_M = 400;     // '대략' 모드 격자 크기: 실제 위치와 최대 약 280m, 평균 약 150m 차이
+const APPROX_R = 300;   // 친구 지도에 그리는 대략 범위 원의 반지름
 const COLORS = ['#ff5a4e','#7b61ff','#00a6a6','#f28c28','#e84393','#2f9e44','#1c7ed6','#a6743a','#5f3dc4','#c2255c'];
 const LEADER_COLOR = '#14161c';
 
@@ -295,7 +379,11 @@ function distM(a, b){
   const s=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(s));
 }
-function fmtDist(m){ if(m==null) return ''; if(m<1000) return Math.round(m/10)*10+'m'; return (m/1000).toFixed(m<10000?1:0)+'km'; }
+function fmtDist(m, approx){
+  if(m==null) return '';
+  if(approx){ if(m < APPROX_R) return '근처'; if(m<1000) return '약 '+Math.round(m/100)*100+'m'; return '약 '+(m/1000).toFixed(m<10000?1:0)+'km'; }
+  if(m<1000) return Math.round(m/10)*10+'m'; return (m/1000).toFixed(m<10000?1:0)+'km';
+}
 function fmtAgo(ts){
   const s=Math.max(0,(Date.now()-ts)/1000);
   if(s<15) return '방금'; if(s<60) return Math.floor(s)+'초 전';
@@ -310,8 +398,20 @@ function toast(msg, ms=2400){ const t=$('toast'); t.textContent=msg; t.classList
    ========================================================= */
 const me = {
   id: store.get('eodiya.id') || (()=>{ const v=randId(9); store.set('eodiya.id',v); return v; })(),
-  name: store.get('eodiya.name') || '', pos:null, acc:null, manual:false
+  name: store.get('eodiya.name') || '', pos:null, acc:null, manual:false,
+  precise: store.get('eodiya.precise') === '1',
+  grid: JSON.parse(store.get('eodiya.grid') || 'null') || (()=>{ const g=[Math.random(),Math.random()]; store.set('eodiya.grid', JSON.stringify(g)); return g; })()
 };
+/* 대략 위치: 내 기기만 아는 무작위 격자에 맞춰 칸의 가운데 좌표로 바꿈.
+   같은 칸 안에서는 늘 같은 좌표가 나가서, 여러 번 받아도 평균을 내 실제 위치를 알아낼 수 없음 */
+function coarse(p){
+  const dLat = CELL_M/111320, oLat = me.grid[0]*dLat;
+  const lat = oLat + (Math.floor((p.lat-oLat)/dLat)+0.5)*dLat;
+  const dLng = CELL_M/(111320*Math.cos(lat*Math.PI/180)), oLng = me.grid[1]*dLng;
+  const lng = oLng + (Math.floor((p.lng-oLng)/dLng)+0.5)*dLng;
+  return { lat, lng };
+}
+function sharedPos(){ return !me.pos ? null : me.precise ? me.pos : coarse(me.pos); }
 const room = { secret:null, hash:null, key:null, mode:'all', leaderPubB64:null, isLeader:false,
                leaderPriv:null, myPriv:null, myPubB64:null, toLeaderKey:null, roster:null };
 let client=null, map=null, sharing=true, blocked=false;
@@ -429,7 +529,7 @@ async function onMessage(topic, payload){
   if(now - p.ts > DROP_MS || (p.exp && now > p.exp)) { removeFriend(id); return; }
   const isNew = !friends.has(id);
   const name = String(p.name||'친구').slice(0,12);
-  friends.set(id, { name, color: m.role==='leader'?LEADER_COLOR:colorFor(id), lat:p.lat, lng:p.lng, acc:p.acc||null, ts:p.ts, exp:p.exp||0, leader: m.role==='leader' });
+  friends.set(id, { name, color: m.role==='leader'?LEADER_COLOR:colorFor(id), lat:p.lat, lng:p.lng, acc:p.acc||null, approx: !!p.approx, ts:p.ts, exp:p.exp||0, leader: m.role==='leader' });
   if(isNew && now-p.ts < ONLINE_MS) toast(`${name}님${m.role==='leader'?'(대표)':''}이 들어왔어요`);
   render();
 }
@@ -458,16 +558,17 @@ async function publish(force=false){
   if(!client || !client.connected || !me.pos || !sharing || blocked) return;
   const now = Date.now();
   if(!force && lastSent){
-    if(distM(lastSent, me.pos) < MIN_MOVE_M && now-lastSent.ts < HEARTBEAT_MS) return;
+    if(distM(lastSent, sharedPos()) < MIN_MOVE_M && now-lastSent.ts < HEARTBEAT_MS) return;
     if(now-lastSent.ts < 2500) return;
   }
-  const inner = { name:me.name, lat:+me.pos.lat.toFixed(6), lng:+me.pos.lng.toFixed(6), acc: me.acc?Math.round(me.acc):null, ts:now, exp: shareUntil||0 };
+  const sp = sharedPos();
+  const inner = { name:me.name, lat:+sp.lat.toFixed(me.precise?6:4), lng:+sp.lng.toFixed(me.precise?6:4), acc: me.precise ? (me.acc?Math.round(me.acc):null) : APPROX_R, approx: !me.precise, ts:now, exp: shareUntil||0 };
   let msg;
   if(room.isLeader) msg = { t:'pos', role:'leader', ...inner };
   else if(room.mode === 'leader') msg = { t:'pos', role:'member', pub:room.myPubB64, box: b64u(await aesSeal(room.toLeaderKey, inner, room.hash+':'+me.id)), ts:now };
   else msg = { t:'pos', role:'member', ...inner };
   client.publish(myTopic(), await seal(msg), { qos:0, retain:true });
-  lastSent = { lat:me.pos.lat, lng:me.pos.lng, ts:now };
+  lastSent = { lat:sp.lat, lng:sp.lng, ts:now };
 }
 function clearRetained(){ if(client && client.connected) client.publish(myTopic(), new Uint8Array(0), { qos:0, retain:true }); }
 async function hide(){
@@ -551,30 +652,33 @@ function pinHtml(f, stale){
 }
 function updateMe(){
   if(!map || !me.pos) return;
-  const ll=[me.pos.lat, me.pos.lng];
+  const sp = sharedPos(), ll=[sp.lat, sp.lng];
+  const r = me.precise ? (me.acc && me.acc < 500 ? me.acc : 0) : APPROX_R;
   if(!meMarker){
-    meCircle = L.circle(ll, { radius:0, color:'#2f6bff', opacity:.25, weight:1, fillColor:'#2f6bff', fillOpacity:.08, interactive:false }).addTo(map);
+    meCircle = L.circle(ll, { radius:r, color:'#2f6bff', opacity:.35, weight:1.5, fillColor:'#2f6bff', fillOpacity:.12, interactive:false }).addTo(map);
     meMarker = L.marker(ll, { icon:icon('<div class="me"><i></i><b></b></div>'), zIndexOffset:1000, keyboard:false }).addTo(map);
-    if(!didFit) map.setView(ll, 16);
+    if(!didFit) map.setView(ll, me.precise?16:15);
   } else { meMarker.setLatLng(ll); meCircle.setLatLng(ll); }
-  meCircle.setRadius(me.acc && me.acc < 500 ? me.acc : 0);
+  meCircle.setRadius(r);
+  meCircle.setStyle(me.precise ? { opacity:.25, fillOpacity:.08, dashArray:null } : { opacity:.5, fillOpacity:.14, dashArray:'6 6' });
   render();
 }
 function removeFriend(id){
   friends.delete(id);
-  const m = markers.get(id); if(m){ m.marker.remove(); markers.delete(id); }
+  const m = markers.get(id); if(m){ m.marker.remove(); m.circle && m.circle.remove(); markers.delete(id); }
   render();
 }
 function focusOn(lat,lng){ if(map) map.panTo([lat,lng]); }
+function myPosForDist(){ return me.pos; }  // 거리는 내 실제 위치 기준(내 기기 안에서만 계산)
 function fitAll(){
   if(!map) return;
   const pts=[];
-  if(me.pos) pts.push([me.pos.lat,me.pos.lng]);
+  if(me.pos){ const sp=sharedPos(); pts.push([sp.lat,sp.lng]); }
   friends.forEach(f=>pts.push([f.lat,f.lng]));
   if(!pts.length){ toast('아직 표시할 위치가 없어요'); return; }
-  if(pts.length===1){ map.setView(pts[0], 16); return; }
-  const wide = innerWidth>=760, sh=$('sheet').offsetHeight;
-  map.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[wide?420:50, 110], paddingBottomRight:[50, wide?50:sh+40], maxZoom:17 });
+  if(pts.length===1){ map.setView(pts[0], 15); return; }
+  const sh=$('sheet').offsetHeight;
+  map.fitBounds(L.latLngBounds(pts), { paddingTopLeft:[40, 90], paddingBottomRight:[40, sh+30], maxZoom:16 });
 }
 
 /* =========================================================
@@ -590,9 +694,15 @@ function render(){
       if(!m){
         const marker = L.marker([f.lat,f.lng], { icon:icon(pinHtml(f,stale)), keyboard:false, zIndexOffset: f.leader?500:0 }).addTo(map);
         marker.on('click',()=>{ const g=friends.get(id); if(g) focusOn(g.lat,g.lng); });
-        m = { marker, stale }; markers.set(id,m);
+        m = { marker, stale, circle:null }; markers.set(id,m);
       } else {
         m.marker.setLatLng([f.lat,f.lng]);
+      }
+      if(f.approx){
+        if(!m.circle) m.circle = L.circle([f.lat,f.lng], { radius:APPROX_R, color:f.color, weight:2, opacity:.75, dashArray:'6 6', fillColor:f.color, fillOpacity:.16, interactive:false }).addTo(map);
+        else m.circle.setLatLng([f.lat,f.lng]);
+      } else if(m.circle){ m.circle.remove(); m.circle=null; }
+      {
         if(m.stale!==stale){ m.marker.setIcon(icon(pinHtml(f,stale))); m.stale=stale; }
       }
     });
@@ -605,11 +715,11 @@ function render(){
   const L1 = room.mode==='leader';
   $('sheetTitle').textContent = L1 ? (room.isLeader ? '구성원 위치' : '대표 위치') : '함께하는 친구';
   $('countText').textContent = room.isLeader ? `구성원 ${room.roster.filter(id=>!id.startsWith('demo_')).length}/${MAX_MEMBERS}명 · ${online}명 접속` : (rows.length ? `${online}명 접속 중` : '');
-  const meSub = !sharing ? '위치 공유 꺼짐' : me.manual ? '직접 지정한 위치' : !me.pos ? '위치 확인 중…' : (L1 && !room.isLeader) ? '대표에게만 내 위치가 보여요' : '내 위치 공유 중';
+  const meSub = !sharing ? '위치 공유 꺼짐' : me.manual ? '직접 지정한 위치' : !me.pos ? '위치 확인 중…' : (L1 && !room.isLeader) ? `대표에게만 ${me.precise?'정확한':'약 300m 범위로'} 보여요` : me.precise ? '정확한 위치로 공유 중' : '약 300m 범위로 공유 중';
   const meRow = `<button class="row" data-me="1"><div class="av" style="background:#2f6bff">${esc(initial(me.name))}<span class="st ${me.pos&&sharing?'on':''}"></span></div><div class="row-main"><b>${esc(me.name)} (나)${room.isLeader?'<span class="tag">대표</span>':''}</b><small>${meSub}</small></div></button>`;
   const list = rows.map(r=>{
     const on = now-r.ts<=ONLINE_MS;
-    return `<button class="row" data-id="${esc(r.id)}"><div class="av" style="background:${r.color}">${esc(initial(r.name))}<span class="st ${on?'on':''}"></span></div><div class="row-main"><b>${esc(r.name)}${r.leader?'<span class="tag">대표</span>':''}${r.demo?'<span class="tag blue">데모</span>':''}</b><small>${on?'실시간':'마지막 위치'} · ${fmtAgo(r.ts)}${r.exp?` · ${fmtLeft(Math.max(0,r.exp-now))} 남음`:''}</small></div><div class="row-dist">${fmtDist(r.d)}</div></button>`;
+    return `<button class="row" data-id="${esc(r.id)}"><div class="av" style="background:${r.color}">${esc(initial(r.name))}<span class="st ${on?'on':''}"></span></div><div class="row-main"><b>${esc(r.name)}${r.leader?'<span class="tag">대표</span>':''}${r.demo?'<span class="tag blue">데모</span>':''}</b><small>${on?'실시간':'마지막 위치'}${r.approx?' · 대략':''} · ${fmtAgo(r.ts)}${r.exp?` · ${fmtLeft(Math.max(0,r.exp-now))} 남음`:''}</small></div><div class="row-dist">${fmtDist(r.d, r.approx || !me.precise)}</div></button>`;
   }).join('');
   let empty = '';
   if(!members.length){
@@ -624,7 +734,7 @@ function render(){
   } else notice.classList.add('hidden');
   $('demoBtn').classList.toggle('hidden', L1 && !room.isLeader);
   document.querySelector('.actions').style.gridTemplateColumns = (L1 && !room.isLeader) ? '1fr' : '1fr 1fr';
-  $('fabs').style.bottom = (innerWidth>=760 ? 16 : $('sheet').offsetHeight + 12) + 'px';
+  $('fabs').style.bottom = ($('sheet').offsetHeight + 12) + 'px';
 }
 $('list').addEventListener('click', e=>{
   const row = e.target.closest('.row'); if(!row) return;
@@ -643,7 +753,7 @@ $('demoBtn').onclick = () => {
   for(let i=0;i<2;i++){
     const id='demo_'+(demoCount++), ang=Math.random()*Math.PI*2, r=300+Math.random()*900;
     friends.set(id,{ name:demoNames[(demoCount-1)%demoNames.length], color:colorFor(id), demo:true,
-      lat: base.lat + (r*Math.sin(ang))/111320, lng: base.lng + (r*Math.cos(ang))/(111320*Math.cos(base.lat*Math.PI/180)), acc:15, ts:Date.now(),
+      lat: base.lat + (r*Math.sin(ang))/111320, lng: base.lng + (r*Math.cos(ang))/(111320*Math.cos(base.lat*Math.PI/180)), acc:APPROX_R, approx:true, ts:Date.now(),
       vx:(Math.random()-.5)*0.00012, vy:(Math.random()-.5)*0.00012 });
   }
   if(me.pos){ didFit=true; fitAll(); } render();
@@ -669,6 +779,8 @@ function openSettings(){
   const min = +(store.get('eodiya.dur') ?? 60);
   document.querySelectorAll('#durSeg2 button').forEach(b=>b.classList.toggle('on', shareUntil ? +b.dataset.min===min : +b.dataset.min===0));
   document.querySelectorAll('#leaveSeg button').forEach(b=>b.classList.toggle('on', b.dataset.leave===leaveMode));
+  document.querySelectorAll('#precSeg button').forEach(b=>b.classList.toggle('on', (b.dataset.p==='exact')===me.precise));
+  $('wakeRow').classList.toggle('hidden', !('wakeLock' in navigator));
   $('roomInfo').innerHTML = (room.mode==='leader' ? '👑 대표만 보기 — 구성원 위치는 대표만 볼 수 있어요.' : '👥 모두 서로 보기 — 모두가 서로의 위치를 봐요.')
     + `<br>정원: 대표 포함 최대 ${MAX_MEMBERS+1}명 · ${room.isLeader?'내가 이 방의 대표예요.':'구성원으로 참여 중이에요.'}<br>방 방식은 보안을 위해 만든 뒤에 바꿀 수 없어요. 다른 방식이 필요하면 새 방을 만들어 주세요.`;
   $('settings').classList.remove('hidden');
@@ -685,7 +797,32 @@ $('leaveSeg').addEventListener('click', e=>{
   connect();   // 나갈 때 동작은 연결 설정에 들어가므로 다시 연결
   toast(leaveMode==='hide' ? '화면을 나가면 친구 지도에서 바로 사라져요' : '화면을 나가도 마지막 위치가 회색으로 남아요', 3000);
 });
-$('meBtn').onclick = () => me.pos ? map.setView([me.pos.lat,me.pos.lng], Math.max(map.getZoom(),16)) : toast('내 위치를 찾는 중이에요');
+$('meBtn').onclick = () => { if(!me.pos) return toast('내 위치를 찾는 중이에요'); const sp=sharedPos(); map.setView([sp.lat,sp.lng], Math.max(map.getZoom(), me.precise?16:15)); };
+$('precSeg').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  me.precise = b.dataset.p==='exact'; store.set('eodiya.precise', me.precise?'1':'0');
+  document.querySelectorAll('#precSeg button').forEach(x=>x.classList.toggle('on', x===b));
+  updateMe(); publish(true); render();
+  toast(me.precise ? '이제 정확한 위치를 공유해요' : '약 300m 범위의 대략적인 위치만 공유해요', 2800);
+});
+/* 화면 켜두기 (Screen Wake Lock) */
+let wakeOn=false, wakeLock=null;
+async function applyWake(){
+  try{
+    if(wakeOn && !wakeLock && !document.hidden){ wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', ()=>{ wakeLock=null; }); }
+    if(!wakeOn && wakeLock){ await wakeLock.release(); wakeLock=null; }
+  }catch(e){ if(wakeOn) toast('이 브라우저에서는 화면 켜두기를 쓸 수 없어요'); wakeOn=false; $('wakeSwitch').classList.remove('on'); }
+}
+$('wakeSwitch').onclick = () => { wakeOn=!wakeOn; $('wakeSwitch').classList.toggle('on',wakeOn); $('wakeSwitch').setAttribute('aria-checked',wakeOn); applyWake(); };
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) applyWake(); });
+/* 아래 패널 접기/펴기: 손잡이를 위아래로 밀거나, 제목을 누르기 */
+function setCollapsed(c){ $('sheet').classList.toggle('collapsed', c); render(); }
+(()=>{ let y0=null;
+  $('grab').addEventListener('pointerdown', e=>{ y0=e.clientY; $('grab').setPointerCapture(e.pointerId); });
+  $('grab').addEventListener('pointerup', e=>{ if(y0==null) return; const dy=e.clientY-y0; y0=null;
+    if(dy>25) setCollapsed(true); else if(dy<-25) setCollapsed(false); else setCollapsed(!$('sheet').classList.contains('collapsed')); });
+  $('sheetHead').addEventListener('click', ()=>setCollapsed(!$('sheet').classList.contains('collapsed')));
+})();
 $('fitBtn').onclick = fitAll;
 async function leaveRoom(skipConfirm){
   if(!skipConfirm && !confirm('방에서 나갈까요? 친구들 지도에서 내 위치가 사라져요.')) return;
@@ -739,7 +876,7 @@ $('startBtn').onclick = async () => {
   }catch(e){ toast('방 정보를 읽지 못했어요. 링크를 다시 확인해 주세요.', 4000); $('startBtn').disabled=false; $('startBtn').textContent= invited?'참여하기':'새 방 만들기'; return; }
   shareUntil = chosenDur ? Date.now()+chosenDur*60000 : 0;
 
-  $('onboard').classList.add('hidden'); $('app').classList.remove('hidden');
+  $('onboard').classList.add('hidden'); $('app').classList.remove('hidden'); $('phone').classList.add('in-app');
   if(typeof L==='undefined'){ $('blockerCard').innerHTML='<h3>지도를 불러오지 못했어요</h3>네트워크 상태를 확인한 뒤 새로고침해 주세요.'; $('blocker').classList.remove('hidden'); }
   else initMap();
   renderTimer(); render();
