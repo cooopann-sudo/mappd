@@ -176,6 +176,8 @@
   .allow-text b{color:#ffd43b}
   .allow-sub{margin-top:12px;font-size:14px;opacity:.85}
   @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .geo-wrap{position:absolute;left:0;right:0;z-index:25;display:flex;justify-content:center;pointer-events:none;transition:bottom .25s}
+  .geo-wrap geolocation{pointer-events:auto;font-family:inherit;font-size:22px;font-weight:800;padding:18px 30px;border-radius:999px;background-color:#e2463b;color:#ffffff;border:0;box-shadow:0 10px 30px rgba(226,70,59,.45)}
   .loc-card{text-align:center}
   .loc-card h3{margin:6px 0 6px}
   .loc-ico{width:56px;height:56px;border-radius:18px;background:#eaf0ff;display:grid;place-items:center;font-size:28px;margin:4px auto 6px}
@@ -312,6 +314,9 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="#2f6bff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
     </button>
   </div>
+
+  <!-- 위치가 꺼져 있을 때만: 브라우저가 직접 그리는 위치 버튼 (Chrome 144+). 차단된 상태도 이 버튼으로 바로 다시 켤 수 있음 -->
+  <div class="geo-wrap hidden" id="geoWrap"><geolocation id="geoEl" watch accuracymode="precise"></geolocation></div>
 
   <div class="sheet" id="sheet">
     <div class="grab-area" id="grab"><div class="grab"></div></div>
@@ -655,22 +660,40 @@ function startGps(){
   lastAsk = Date.now();
   if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; }
   if(gpsState!=='on'){ gpsState='asking'; setGps('warn','위치 찾는 중'); }
-  gpsWatch = navigator.geolocation.watchPosition(p => {
-    gpsState='on';
-    if(me.manual) return;
-    me.pos = { lat:p.coords.latitude, lng:p.coords.longitude }; me.acc = p.coords.accuracy;
-    setGps('ok', me.acc ? `GPS ±${Math.round(me.acc)}m` : 'GPS 사용 중');
-    updateMe(); publish();
-  }, err => {
+  gpsWatch = navigator.geolocation.watchPosition(onPosition, err => {
     if(me.manual) return;
     if(gpsState==='on' && err.code!==1) return;          // 잠깐 끊긴 건 무시
-    gpsState = err.code===1 ? 'denied' : 'error';
+    gpsState = err.code===1 ? 'denied' : 'error'; updateGeoButton();
     setGps('bad', err.code===1 ? '위치 꺼짐' : err.code===3 ? '위치 응답 지연' : '위치 확인 불가');
   }, { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
+}
+function onPosition(p){
+  gpsState='on'; updateGeoButton();
+  if(me.manual) return;
+  me.pos = { lat:p.coords.latitude, lng:p.coords.longitude }; me.acc = p.coords.accuracy;
+  setGps('ok', me.acc ? `GPS ±${Math.round(me.acc)}m` : 'GPS 사용 중');
+  updateMe(); publish();
+}
+/* 브라우저 위치 버튼 <geolocation> : 지원하는 브라우저에서만, 위치가 안 켜졌을 때만 보임 */
+const geoSupported = 'HTMLGeolocationElement' in window;
+let geoGraceUntil = 0;
+function updateGeoButton(){
+  if(!geoSupported) return;
+  const show = room.secret && gpsState!=='on' && !me.manual && Date.now() > geoGraceUntil;
+  $('geoWrap').classList.toggle('hidden', !show);
+  $('geoWrap').style.bottom = ($('sheet').offsetHeight + 16) + 'px';
+}
+if(geoSupported){
+  $('geoEl').addEventListener('location', e => {
+    const pos = e.target.position;
+    if(pos){ onPosition(pos); if(gpsWatch==null || gpsState!=='on') startGps(); }
+  });
+  setInterval(updateGeoButton, 1500);
 }
 function retryGps(){ if(room.secret && gpsState!=='on' && !me.manual && Date.now()-lastAsk > 4000) startGps(); }
 // 앱을 열 때마다 바로 요청
 function initGps(){
+  geoGraceUntil = Date.now() + 3500;   // 휴대폰 허용 창이 뜨는 동안은 버튼을 숨김
   startGps();
   try{ navigator.permissions && navigator.permissions.query({name:'geolocation'}).then(p=>{ p.onchange=()=>{ if(p.state==='granted') startGps(); }; }).catch(()=>{}); }catch(e){}
 }
