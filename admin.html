@@ -84,7 +84,7 @@
     <label for="aid" style="margin-top:0">아이디</label>
     <input id="aid" autocomplete="username" autocapitalize="none" spellcheck="false">
     <label for="pw">비밀번호</label>
-    <input id="pw" type="password" autocomplete="current-password">
+    <div style="position:relative"><input id="pw" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" style="padding-right:64px"><button type="button" id="eye" class="mini" style="position:absolute;right:6px;top:50%;transform:translateY(-50%)">보기</button></div>
     <button class="btn" id="loginBtn">로그인</button>
     <div class="err" id="loginErr"></div>
   </section>
@@ -212,6 +212,7 @@ $('loginBtn').onclick = async () => {
   if(!j.ok){ $('loginErr').textContent = j.message; return; }
   $('pw').value=''; load();
 };
+$('eye').onclick=()=>{ const show=$('pw').type==='password'; $('pw').type=show?'text':'password'; $('eye').textContent=show?'숨기기':'보기'; };
 $('pw').addEventListener('keydown', e=>{ if(e.key==='Enter') $('loginBtn').click(); });
 $('logoutBtn').onclick = async () => { await api('logout'); location.href='/'; };
 
