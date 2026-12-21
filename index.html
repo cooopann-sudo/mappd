@@ -297,7 +297,7 @@
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
     </button>
     <div class="pill"><span class="dot" id="netDot"></span><span id="netText">연결 중…</span></div>
-    <div class="pill" id="gpsPill" role="button" tabindex="0"><span class="dot" id="gpsDot"></span><span id="gpsText">GPS 확인 중</span></div>
+    <div class="pill" id="gpsPill"><span class="dot" id="gpsDot"></span><span id="gpsText">GPS 확인 중</span></div>
     <div class="spacer"></div>
     <button class="icon-btn" id="settingsBtn" title="설정" aria-label="설정">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -333,38 +333,6 @@
 </section>
 
 <!-- 설정 -->
-<!-- 휴대폰 허용 창이 떠 있는 동안 보여 주는 큰 안내 -->
-<div class="allow-hint hidden" id="allowHint" aria-live="polite">
-  <div class="allow-arrow">👆</div>
-  <div class="allow-text">휴대폰에 뜬 창에서<br><b>'허용'</b>을 눌러 주세요</div>
-  <div class="allow-sub">친구들에게 대략적인 위치(약 300m 범위)만 보여요</div>
-</div>
-<!-- 위치 권한 안내 -->
-<div class="modal hidden" id="locSheet">
-  <div class="modal-card loc-card">
-    <div class="loc-ico">📍</div>
-    <div id="locAsk">
-      <h3>위치를 허용해 주세요</h3>
-      <p class="hint" style="font-size:14px">친구들에게 내 위치를 보여 주려면 위치 권한이 필요해요. 다음 화면에서 <b>'허용'</b>을 눌러 주세요.</p>
-      <p class="hint">기본으로 약 300m 범위의 대략적인 위치만 공유돼요.</p>
-      <button class="btn btn-primary" id="locAllow" style="margin-top:16px">위치 허용하기</button>
-      <button class="btn btn-ghost" id="locLater" style="margin-top:8px">나중에 할게요</button>
-    </div>
-    <div id="locDenied" class="hidden">
-      <h3>위치를 가져오지 못했어요</h3>
-      <p class="hint" style="font-size:14.5px;color:var(--ink2)">괜찮아요! 지도에서 <b>지금 있는 곳을 손가락으로 콕</b> 누르면 바로 공유할 수 있어요.</p>
-      <button class="btn btn-accent" id="locManual" style="margin-top:14px;font-size:17px;padding:17px">📍 지도에서 내 위치 콕 누르기</button>
-      <button class="btn btn-ghost hidden" id="locOtherBrowser" style="margin-top:8px;font-size:15.5px"></button>
-      <details class="loc-more">
-        <summary>휴대폰 위치를 켜는 방법 보기</summary>
-        <div class="loc-steps" id="locSteps"></div>
-        <button class="btn btn-ghost" id="locRetry" style="margin-top:10px">켰어요, 다시 확인</button>
-      </details>
-      <button class="link" id="locClose" style="display:block;margin:12px auto 0">닫기</button>
-    </div>
-  </div>
-</div>
-
 <div class="modal hidden" id="settings">
   <div class="modal-card">
     <h3>위치 공유 설정</h3>
@@ -680,83 +648,36 @@ addEventListener('pagehide', ()=>{ if(leaveMode==='hide') clearRetained(); });
 /* =========================================================
    GPS
    ========================================================= */
-let gpsWatch=null, gpsState='idle';   // idle | asking | on | denied | error
-function stepsHtml(){
-  const ua=navigator.userAgent, ios=/iPhone|iPad|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1), android=/Android/.test(ua);
-  const kakao=/KAKAOTALK/i.test(ua), insta=/Instagram|FBAN|FBAV|NAVER\(inapp/i.test(ua);
-  let h='';
-  if(kakao||insta) h+=`<b>앱 안 브라우저로 열려 있어요.</b> 오른쪽 위 메뉴에서 <b>'다른 브라우저로 열기'</b>(Safari·Chrome)를 누르면 위치를 허용하기 쉬워요.<br><br>`;
-  if(ios) h+=`<b>아이폰 (Safari)</b><ol><li>주소창 왼쪽 <b>'가가'</b>(또는 aA) 버튼</li><li><b>웹사이트 설정</b> → <b>위치</b> → <b>허용</b></li><li>그래도 안 되면 <b>설정 앱 → 개인정보 보호 및 보안 → 위치 서비스</b>가 켜져 있는지, <b>Safari 웹사이트</b>가 '앱을 사용하는 동안'인지 확인</li></ol>`;
-  else if(android) h+=`<b>안드로이드 (Chrome)</b><ol><li>주소창 왼쪽 <b>자물쇠(또는 ⚙)</b> 아이콘</li><li><b>권한</b> → <b>위치</b> → <b>허용</b></li><li>그래도 안 되면 휴대폰 <b>설정 → 위치</b>가 켜져 있는지 확인</li></ol>`;
-  else h+=`<b>PC 브라우저</b><ol><li>주소창 왼쪽 <b>자물쇠(사이트 정보)</b> 아이콘</li><li><b>위치</b> → <b>허용</b></li><li>페이지가 다시 확인할 때까지 잠깐 기다리거나 아래 버튼을 눌러 주세요</li></ol>`;
-  return h;
-}
-// 안드로이드: 브라우저마다 위치 허용이 따로라서, 다른 브라우저로 열면 허용 창이 새로 뜸
-function setupOtherBrowser(){
-  const ua=navigator.userAgent, b=$('locOtherBrowser');
-  if(!/Android/.test(ua) || /KAKAOTALK/i.test(ua)){ b.classList.add('hidden'); return; }
-  const samsung=/SamsungBrowser/.test(ua);
-  const pkg = samsung ? 'com.android.chrome' : 'com.sec.android.app.sbrowser';
-  b.textContent = samsung ? '🌐 Chrome으로 다시 열기' : '🌐 삼성 인터넷으로 다시 열기';
-  b.classList.remove('hidden');
-  b.onclick = () => {
-    const u = new URL(location.href); u.hash=''; if(room.secret) u.searchParams.set('room', roomHashPart());
-    const target = u.toString().replace(/^https?:\/\//,'');
-    location.href = `intent://${target}#Intent;scheme=https;package=${pkg};S.browser_fallback_url=${encodeURIComponent(u.toString())};end`;
-  };
-}
-function showLoc(which){
-  $('locAsk').classList.toggle('hidden', which!=='ask');
-  $('locDenied').classList.toggle('hidden', which!=='denied');
-  if(which==='denied'){ $('locSteps').innerHTML = stepsHtml(); setupOtherBrowser(); }
-  $('locSheet').classList.remove('hidden');
-}
-function hideLoc(){ $('locSheet').classList.add('hidden'); }
-async function permState(){
-  try{ if(navigator.permissions && navigator.permissions.query){ const p=await navigator.permissions.query({name:'geolocation'}); return p; } }catch(e){}
-  return null;
-}
-// 시작할 때: 이미 허용이면 바로, 처음이면 안내 창 → 버튼으로 허용 창, 거부 상태면 방법 안내
-async function initGps(){
-  if(!('geolocation' in navigator)){ setGps('bad','GPS 미지원'); return; }
-  const p = await permState();
-  if(p){
-    p.onchange = () => { if(p.state==='granted' && gpsState!=='on'){ hideLoc(); startGps(); toast('위치 권한이 켜졌어요'); } };
-    if(p.state==='granted') return startGps();
-    if(p.state==='denied'){ gpsState='denied'; setGps('bad','위치 꺼짐 · 켜기'); return showLoc('denied'); }
-  }
-  // 허용 창을 띄울 수 있는 상태(처음·새로고침·아직 거부 전)면 휴대폰 허용 창을 바로 띄우고, 화면에 크게 안내
-  showAllowHint(); startGps();
-}
-function showAllowHint(){ $('allowHint').classList.remove('hidden'); clearTimeout(showAllowHint.t); showAllowHint.t=setTimeout(hideAllowHint, 25000); }
-function hideAllowHint(){ $('allowHint').classList.add('hidden'); }
+let gpsWatch=null, gpsState='idle', lastAsk=0;   // idle | asking | on | denied | error
+// 위치 요청: 휴대폰(브라우저)의 허용 창만 사용하고, 앱 안 안내 창은 띄우지 않음 (어르신 사용자 대상)
 function startGps(){
+  if(!('geolocation' in navigator)){ setGps('bad','GPS 미지원'); return; }
+  lastAsk = Date.now();
   if(gpsWatch!=null){ navigator.geolocation.clearWatch(gpsWatch); gpsWatch=null; }
-  gpsState='asking'; setGps('warn','위치 찾는 중');
+  if(gpsState!=='on'){ gpsState='asking'; setGps('warn','위치 찾는 중'); }
   gpsWatch = navigator.geolocation.watchPosition(p => {
-    gpsState='on'; hideAllowHint();
+    gpsState='on';
     if(me.manual) return;
     me.pos = { lat:p.coords.latitude, lng:p.coords.longitude }; me.acc = p.coords.accuracy;
     setGps('ok', me.acc ? `GPS ±${Math.round(me.acc)}m` : 'GPS 사용 중');
     updateMe(); publish();
   }, err => {
-    hideAllowHint();
     if(me.manual) return;
-    if(err.code===1){ gpsState='denied'; setGps('bad','위치 꺼짐 · 켜기'); showLoc('denied'); return; }
-    gpsState='error'; setGps('bad', err.code===3 ? '위치 응답 지연' : '위치 확인 불가');
+    if(gpsState==='on' && err.code!==1) return;          // 잠깐 끊긴 건 무시
+    gpsState = err.code===1 ? 'denied' : 'error';
+    setGps('bad', err.code===1 ? '위치 꺼짐' : err.code===3 ? '위치 응답 지연' : '위치 확인 불가');
   }, { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
 }
-$('locAllow').onclick = () => { hideLoc(); showAllowHint(); startGps(); };   // 버튼을 누른 순간 휴대폰 허용 창이 뜸
-$('locLater').onclick = () => { hideLoc(); toast('위쪽 위치 표시를 누르면 언제든 허용할 수 있어요', 3200); };
-$('locClose').onclick = hideLoc;
-$('locRetry').onclick = async () => {
-  const p = await permState();
-  if(p && p.state==='denied'){ toast('아직 꺼져 있어요. 위 방법으로 허용한 뒤 다시 눌러 주세요', 3200); return; }
-  hideLoc(); startGps();
-};
-$('locManual').onclick = () => { hideLoc(); pickMode=true; toast('지도에서 내 위치를 눌러 주세요'); };
-$('gpsPill').onclick = () => { if(gpsState==='on' && !me.manual) return toast(me.precise?'정확한 위치를 공유 중이에요':'약 300m 범위로 공유 중이에요'); if(gpsState==='denied') showLoc('denied'); else showLoc('ask'); };
-$('locSheet').addEventListener('click', e=>{ if(e.target.id==='locSheet') hideLoc(); });
+function retryGps(){ if(room.secret && gpsState!=='on' && !me.manual && Date.now()-lastAsk > 4000) startGps(); }
+// 앱을 열 때마다 바로 요청
+function initGps(){
+  startGps();
+  try{ navigator.permissions && navigator.permissions.query({name:'geolocation'}).then(p=>{ p.onchange=()=>{ if(p.state==='granted') startGps(); }; }).catch(()=>{}); }catch(e){}
+}
+// 화면을 한 번 만지면 다시 요청 (손을 대야 허용 창을 띄우는 브라우저 대비, 사용자에게는 안 보임)
+document.addEventListener('pointerdown', retryGps, true);
+// 다른 앱 갔다가 돌아오면 다시 요청
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) retryGps(); });
 function setGps(kind, text){ $('gpsDot').className='dot '+kind; $('gpsText').textContent=text; }
 $('manualBtn').onclick = () => {
   if(me.manual){ me.manual=false; $('manualBtn').textContent='지도에서 내 위치 지정'; setGps('warn','GPS로 돌아가는 중'); toast('GPS 위치를 다시 사용해요'); return; }
@@ -1030,7 +951,10 @@ $('startBtn').onclick = async () => {
 addEventListener('hashchange', ()=>{ const v=readInvite(); if(v && v.secret!==room.secret) location.reload(); });
 // '최근 방으로 돌아가기'를 누른 경우 이름이 있으면 바로 입장
 (()=>{ let a=null; try{ a=sessionStorage.getItem('eodiya.autojoin'); sessionStorage.removeItem('eodiya.autojoin'); }catch(e){}
-  if(a && invited && $('nameInput').value.trim()) $('startBtn').click(); })();
+  // 이미 들어갔던 방을 새로고침·다시 열기 하면 바로 지도로 (이름이 저장돼 있을 때)
+  let last=null; try{ last=JSON.parse(store.get('eodiya.lastRoom')||'null'); }catch(e){}
+  const same = invited && last && last.hash && last.hash.split('&')[0] === location.hash.slice(1).split('&')[0];
+  if((a || same) && invited && $('nameInput').value.trim()) $('startBtn').click(); })();
 </script>
 </body>
 </html>
